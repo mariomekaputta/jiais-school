@@ -24,6 +24,8 @@ const STATIC_FILES = {
   "/i18n.js": { file: "i18n.js", type: "text/javascript; charset=utf-8" },
   "/theme.js": { file: "theme.js", type: "text/javascript; charset=utf-8" },
   "/chat.js": { file: "chat.js", type: "text/javascript; charset=utf-8" },
+  "/images/campus-gate.webp": { file: "images/campus-gate.webp", type: "image/webp" },
+  "/images/campus-field.webp": { file: "images/campus-field.webp", type: "image/webp" },
 };
 
 const SECURITY_HEADERS = {

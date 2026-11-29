@@ -378,8 +378,8 @@ a {
 
 .hero-grid {
   display: grid;
-  grid-template-columns: 1.4fr 1fr;
-  gap: 48px;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 56px;
   align-items: center;
 }
 
@@ -401,37 +401,171 @@ a {
   margin-top: 28px;
 }
 
+/* Foto kampus + kartu statistik yang menumpuk di pojok foto */
+.hero-visual {
+  position: relative;
+  padding-bottom: 48px;
+}
+
+.hero-photo {
+  margin: 0;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.18);
+  aspect-ratio: 640 / 421;
+  background: var(--bg-alt);
+}
+
+.hero-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
 .hero-card {
   display: grid;
-  gap: 16px;
-  padding: 28px;
+  gap: 12px;
+  margin: 0;
+  padding: 20px 22px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);
   box-shadow: var(--shadow);
 }
 
+/* Strip statistik yang menumpuk di tepi bawah foto */
+.hero-stats {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 0;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  padding: 16px 8px;
+}
+
 .stat {
   display: flex;
-  align-items: baseline;
-  gap: 14px;
-  padding-bottom: 16px;
-  border-bottom: 1px dashed var(--border);
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0 10px;
+  text-align: center;
+  border-left: 1px solid var(--border);
 }
 
-.stat:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
+.stat:first-child {
+  border-left: none;
 }
 
-.stat strong {
-  font-size: 2rem;
+/* dt (label) dulu di HTML agar terbaca benar; angka (dd) ditampilkan di atas */
+.stat dd {
+  order: -1;
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1;
   color: var(--primary);
-  min-width: 90px;
 }
 
-.stat span {
+.stat dt {
   color: var(--text-soft);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}
+
+/* ===== Skip link (aksesibilitas keyboard) ===== */
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -60px;
+  z-index: 100;
+  padding: 10px 16px;
+  border-radius: 10px;
+  background: var(--btn-bg);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  transition: top 0.15s;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+main:focus {
+  outline: none;
+}
+
+/* ===== Kampus ===== */
+.campus-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 56px;
+  align-items: center;
+}
+
+.campus-photo {
+  margin: 0;
+}
+
+.campus-photo img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 596 / 335;
+  object-fit: cover;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+}
+
+.campus-photo figcaption {
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.campus-text p:not(.eyebrow) {
+  color: var(--text-soft);
+}
+
+.campus-list {
+  list-style: none;
+  margin: 24px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.campus-list li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 600;
+}
+
+.campus-list svg,
+.feature-icon svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.campus-list svg {
+  flex-shrink: 0;
+  padding: 8px;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--accent);
 }
 
 /* ===== Section umum ===== */
@@ -517,10 +651,28 @@ a {
 }
 
 .features li {
-  padding: 24px 24px 24px 28px;
-  border-left: 4px solid var(--primary);
-  background: var(--bg-alt);
-  border-radius: 0 var(--radius) var(--radius) 0;
+  padding: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.features li:hover {
+  transform: translateY(-3px);
+  border-color: var(--primary);
+}
+
+.feature-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background: var(--badge-smp-bg);
+  color: var(--primary);
 }
 
 .features h3 {
@@ -565,6 +717,15 @@ a {
 @media (max-width: 900px) {
   .hero-grid {
     grid-template-columns: 1fr;
+  }
+
+  .hero-visual {
+    max-width: 560px;
+  }
+
+  .campus-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
   }
 
   .cards {
@@ -653,6 +814,21 @@ a {
 
   .hero {
     padding: 48px 0;
+  }
+
+  .hero-visual {
+    padding-bottom: 0;
+  }
+
+  .hero-stats {
+    position: relative;
+    left: auto;
+    right: auto;
+    margin: -32px 12px 0;
+  }
+
+  .hero-photo {
+    border-radius: 18px;
   }
 
   .hero-actions .btn {
