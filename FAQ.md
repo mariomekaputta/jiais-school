@@ -12,7 +12,7 @@ Pendaftaran dibuka dalam tiga gelombang:
 
 | Gelombang | Periode pendaftaran | Tes masuk |
 |---|---|---|
-| Gelombang 1 | 1 Desember 2026 – 31 Januari 2027 | Februari 2027 |
+| Gelombang 1 | 1 November 2026 – 31 Januari 2027 | Februari 2027 |
 | Gelombang 2 | 1 Februari – 31 Maret 2027 | April 2027 |
 | Gelombang 3 | 1 April – 31 Mei 2027 (selama kuota tersedia) | Juni 2027 |
 
