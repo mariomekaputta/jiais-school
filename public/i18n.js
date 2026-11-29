@@ -30,7 +30,9 @@
 
       "nav.label": "Navigasi utama",
       "nav.toggle": "Buka menu",
+      "skip": "Langsung ke konten",
       "nav.about": "Tentang",
+      "nav.campus": "Kampus",
       "nav.levels": "Jenjang",
       "nav.features": "Keunggulan",
       "nav.contact": "Kontak",
@@ -44,6 +46,18 @@
       "hero.stat1": "Jenjang pendidikan",
       "hero.stat2": "Rasio guru dan siswa",
       "hero.stat3": "Kelas berbasis proyek",
+      "hero.photoAlt": "Gerbang lengkung dan gedung utama kampus bergaya bata merah",
+
+      "campus.eyebrow": "Kampus Kami",
+      "campus.title": "Ruang untuk belajar, bergerak, dan berkreasi",
+      "campus.body":
+        "Kelas yang terang, area hijau yang luas, dan fasilitas olahraga membuat siswa betah belajar di dalam maupun di luar ruangan.",
+      "campus.p1": "Lapangan sepak bola dan lintasan lari",
+      "campus.p2": "Gedung kelas yang terang dan nyaman",
+      "campus.p3": "Area hijau untuk kegiatan luar ruang",
+      "campus.caption": "Lapangan dan lintasan lari, dikelilingi area hijau.",
+      "campus.photoAlt":
+        "Foto udara kampus dengan lapangan sepak bola, lintasan lari, dan gedung beratap merah dikelilingi sawah dan pegunungan",
 
       "about.eyebrow": "Tentang Kami",
       "about.title": "Belajar bersama AI, tetap berpusat pada manusia",
@@ -196,7 +210,9 @@
 
       "nav.label": "Main navigation",
       "nav.toggle": "Open menu",
+      "skip": "Skip to content",
       "nav.about": "About",
+      "nav.campus": "Campus",
       "nav.levels": "Programs",
       "nav.features": "Why JIAIS",
       "nav.contact": "Contact",
@@ -210,6 +226,18 @@
       "hero.stat1": "School levels",
       "hero.stat2": "Teacher-to-student ratio",
       "hero.stat3": "Project-based classes",
+      "hero.photoAlt": "Arched gate in front of the red-brick main campus building",
+
+      "campus.eyebrow": "Our Campus",
+      "campus.title": "Room to learn, move, and create",
+      "campus.body":
+        "Bright classrooms, wide green spaces, and sports facilities help students enjoy learning both indoors and outdoors.",
+      "campus.p1": "Football field and running track",
+      "campus.p2": "Bright, comfortable classroom buildings",
+      "campus.p3": "Green spaces for outdoor activities",
+      "campus.caption": "Sports field and running track, surrounded by greenery.",
+      "campus.photoAlt":
+        "Aerial view of the campus with a football field, running track, and red-roofed buildings surrounded by rice fields and mountains",
 
       "about.eyebrow": "About Us",
       "about.title": "Learning with AI, staying human-centered",

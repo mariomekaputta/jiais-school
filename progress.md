@@ -14,8 +14,9 @@ Landing page satu halaman untuk sekolah fiktif **Jakarta International AI School
 
 | File | Isi |
 |---|---|
-| `public/index.html` | Halaman: header + navigasi, Hero, Tentang, Jenjang (SD/SMP/SMA), Keunggulan, CTA WhatsApp, Footer, widget chat |
+| `public/index.html` | Halaman: header + navigasi, Hero (foto + statistik), Tentang, Kampus, Jenjang (SD/SMP/SMA), Keunggulan, CTA WhatsApp, Footer, widget chat |
 | `public/style.css` | Token warna terang/gelap, layout grid/flex, breakpoint 900px (tablet) dan 720px (HP) |
+| `public/images/` | Foto kampus (WebP, tanpa metadata): `campus-gate.webp` (hero), `campus-field.webp` (section Kampus) |
 | `public/i18n.js` | Kamus dan logika bahasa Indonesia/English |
 | `public/theme.js` | Tombol mode terang/gelap |
 | `public/daftar.js` | Formulir pendaftaran (dialog): field dinamis per jenjang/jenis, validasi ringan, kirim ke `/api/daftar`, tampilan sukses + konfirmasi WA |
@@ -101,6 +102,7 @@ Catatan: rate limit 20 req/menit per IP disimpan di memori per instance function
 - [x] Kuota 5 pertanyaan per pengunjung per hari (dihitung di browser via localStorage, reset saat tanggal lokal berganti). Sisa kuota tampil di bawah kotak ketik; saat habis kotak ketik dinonaktifkan dan muncul "Kuota tanya AI hari ini habis, silakan hubungi admin" + tombol WhatsApp. Kuota dikembalikan bila asisten error; hapus riwayat tidak me-reset kuota
 - [x] Localization website Indonesia/English: tombol ID/EN di header, pilihan diingat browser, bisa via `?lang=en`, default dari bahasa browser. Teks UI widget chat ikut diterjemahkan; jawaban AI dan prompt belum (masih bahasa Indonesia)
 - [x] Dark mode: mengikuti pengaturan sistem, bisa dipaksa lewat tombol ☾/☀ di header (pilihan diingat, tanpa kedip saat load). Semua warna lewat token CSS; kontras teks utama dicek ≥ 4,5:1 (tombol biru & tombol WhatsApp ikut dipekatkan)
+- [x] Polish tampilan: foto kampus di hero dengan strip statistik, section Kampus baru (foto udara + 3 poin fasilitas), ikon di kartu Keunggulan, latar section bergantian, skip link untuk keyboard, favicon, meta Open Graph & theme-color. Semua teks baru tersedia ID/EN dan dicek di terang/gelap serta HP
 - [x] Asisten menjawab sesuai bahasa website: widget mengirim `lang`, server memilih prompt ID/EN (bahasa tidak dikenal → ID)
 - [x] Tombol perbesar/perkecil chat: mode besar minimal setengah lebar layar dan ~85% tinggi layar (desktop/tablet), pilihan diingat browser; disembunyikan di HP karena panel sudah hampir layar penuh
 - [x] Database Supabase: migrasi tabel `jenjang`, `biaya`, `pendaftaran` (constraint, trigger validasi, RLS, seed biaya 2027/2028 dari FAQ) dan endpoint `POST /api/daftar`. Diuji: unit test (`npm test`), migrasi dijalankan di Postgres (PGlite) termasuk skenario RLS anon/authenticated, dan uji end-to-end server lokal → mock PostgREST. Diuji ke proyek Supabase sungguhan pada 29 Nov 2026: pendaftaran tes dari formulir tersimpan (Gelombang 1, status `baru`)
@@ -140,3 +142,4 @@ Catatan: rate limit 20 req/menit per IP disimpan di memori per instance function
 - `Add dark mode and per-language assistant prompts` — theme.js, token warna, prompt ID/EN
 - `Make project deployable on Vercel` — public/, api/chat.js, lib/chat-core.js, vercel.json
 - `Bundle prompts and FAQ into Vercel function` — path literal agar ikut di-trace, fail-safe bila prompt hilang, .vercelignore
+- `Polish landing page and add campus photos` — hero foto, section Kampus, ikon keunggulan, aksesibilitas & meta (branch `feat/polish-campus-photos`)
