@@ -18,6 +18,7 @@ Landing page satu halaman untuk sekolah fiktif **Jakarta International AI School
 | `public/style.css` | Token warna terang/gelap, layout grid/flex, breakpoint 900px (tablet) dan 720px (HP) |
 | `public/i18n.js` | Kamus dan logika bahasa Indonesia/English |
 | `public/theme.js` | Tombol mode terang/gelap |
+| `public/daftar.js` | Formulir pendaftaran (dialog): field dinamis per jenjang/jenis, validasi ringan, kirim ke `/api/daftar`, tampilan sukses + konfirmasi WA |
 | `public/chat.js` | Widget chat Asisten JIAIS: riwayat, indikator mengetik, pertanyaan contoh, kuota harian, tombol WA |
 | `lib/daftar-core.js` | Logika pendaftaran: periode gelombang, validasi per field, insert ke Supabase, rate limit 5 req/menit per IP |
 | `lib/env.js`, `lib/rate-limit.js`, `lib/vercel-http.js` | Helper bersama: loader `.env`, rate limiter in-memory, wrapper Vercel function POST JSON |
@@ -101,10 +102,12 @@ Catatan: rate limit 20 req/menit per IP disimpan di memori per instance function
 - [x] Asisten menjawab sesuai bahasa website: widget mengirim `lang`, server memilih prompt ID/EN (bahasa tidak dikenal → ID)
 - [x] Tombol perbesar/perkecil chat: mode besar minimal setengah lebar layar dan ~85% tinggi layar (desktop/tablet), pilihan diingat browser; disembunyikan di HP karena panel sudah hampir layar penuh
 - [x] Database Supabase: migrasi tabel `jenjang`, `biaya`, `pendaftaran` (constraint, trigger validasi, RLS, seed biaya 2027/2028 dari FAQ) dan endpoint `POST /api/daftar`. Diuji: unit test (`npm test`), migrasi dijalankan di Postgres (PGlite) termasuk skenario RLS anon/authenticated, dan uji end-to-end server lokal → mock PostgREST. **Belum** diuji ke proyek Supabase sungguhan
+- [x] Formulir pendaftaran: tombol "Daftar"/"Apply" di header membuka dialog formulir (juga bisa lewat `#daftar` di URL). Kelas hanya ditanyakan untuk pindahan, beasiswa disembunyikan untuk SD, sekolah asal wajib untuk pindahan, error per field dari server ditampilkan dan ikut diterjemahkan ID/EN. Sukses → nomor pendaftaran (8 karakter awal ID) + tombol konfirmasi WhatsApp. Di HP dialog layar penuh. Tanpa JS / browser lama tombol tetap membuka WhatsApp
 
 ## Catatan / ide berikutnya
 
-- Belum ada formulir pendaftaran di halaman; endpoint sudah siap dipakai.
+- Centang persetujuan data di formulir hanya dicek di browser, belum disimpan di database (mis. kolom `persetujuan_at`).
+
 - Pendaftaran baru dibuka 1 Desember 2026: sebelum itu `/api/daftar` selalu membalas `pendaftaran_ditutup`. Periode gelombang dan tahun ajaran ada di `lib/daftar-core.js` (perlu diubah tiap tahun ajaran baru).
 - Aturan jenjang ada di dua tempat: tabel `jenjang` dan konstanta `JENJANG` di `lib/daftar-core.js`. Ubah keduanya bila berubah.
 - Angka biaya masih ganda: tabel `biaya` dan `FAQ.md` (dipakai asisten). Pertimbangkan prompt asisten dibangun dari tabel `biaya` agar tidak berbeda.

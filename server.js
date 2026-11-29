@@ -26,6 +26,7 @@ const STATIC_FILES = {
   "/i18n.js": { file: "i18n.js", type: "text/javascript; charset=utf-8" },
   "/theme.js": { file: "theme.js", type: "text/javascript; charset=utf-8" },
   "/chat.js": { file: "chat.js", type: "text/javascript; charset=utf-8" },
+  "/daftar.js": { file: "daftar.js", type: "text/javascript; charset=utf-8" },
 };
 
 const SECURITY_HEADERS = {

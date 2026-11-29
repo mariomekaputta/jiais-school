@@ -39,7 +39,7 @@
         <a href="#jenjang" data-i18n="nav.levels">Jenjang</a>
         <a href="#keunggulan" data-i18n="nav.features">Keunggulan</a>
         <a href="#kontak" data-i18n="nav.contact">Kontak</a>
-        <a href="https://wa.me/6281200002026" class="btn btn-small" target="_blank" rel="noopener" data-i18n="nav.register" data-i18n-wa="wa.register">Daftar</a>
+        <a href="https://wa.me/6281200002026" class="btn btn-small" target="_blank" rel="noopener" data-daftar-open aria-haspopup="dialog" data-i18n="nav.register" data-i18n-wa="wa.register">Daftar</a>
       </nav>
     </div>
   </header>
@@ -167,6 +167,160 @@
     </div>
   </footer>
 
+  <!-- Formulir pendaftaran -->
+  <dialog id="daftar-dialog" class="daftar-dialog" aria-labelledby="daftar-title">
+    <div class="daftar-head">
+      <div>
+        <h2 id="daftar-title" data-i18n="form.title">Formulir Pendaftaran</h2>
+        <p class="daftar-sub" data-i18n="form.subtitle">Tahun ajaran 2027/2028 · biaya pendaftaran Rp750.000 dibayar setelah dihubungi admin</p>
+      </div>
+      <button type="button" class="daftar-close" data-daftar-close aria-label="Tutup formulir" data-i18n-attr="aria-label:form.close">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+
+    <form id="daftar-form" class="daftar-form" novalidate>
+      <div class="daftar-alert" id="daftar-alert" role="alert" hidden></div>
+
+      <fieldset>
+        <legend data-i18n="form.sectionProgram">Jenjang tujuan</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-jenjang" data-i18n="form.jenjang">Jenjang</label>
+            <select id="f-jenjang" name="jenjang" required>
+              <option value="" data-i18n="form.choose">Pilih…</option>
+              <option value="sd" data-i18n="form.jenjang.sd">SD (kelas 1–6)</option>
+              <option value="smp" data-i18n="form.jenjang.smp">SMP (kelas 7–9)</option>
+              <option value="sma" data-i18n="form.jenjang.sma">SMA (kelas 10–12)</option>
+            </select>
+            <p class="field-error" id="e-jenjang"></p>
+          </div>
+          <div class="field">
+            <span class="label" id="l-jenis" data-i18n="form.jenis">Jenis pendaftaran</span>
+            <div class="choice-group" role="radiogroup" aria-labelledby="l-jenis">
+              <label class="choice"><input type="radio" name="jenis" value="baru" checked> <span data-i18n="form.jenis.baru">Siswa baru</span></label>
+              <label class="choice"><input type="radio" name="jenis" value="pindahan"> <span data-i18n="form.jenis.pindahan">Pindahan</span></label>
+            </div>
+            <p class="field-error" id="e-jenis"></p>
+          </div>
+        </div>
+        <div class="field" id="w-kelas" hidden>
+          <label for="f-kelas" data-i18n="form.kelas">Masuk ke kelas</label>
+          <select id="f-kelas" name="kelas_tujuan"></select>
+          <p class="field-error" id="e-kelas_tujuan"></p>
+        </div>
+        <p class="field-hint" id="h-kelas"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="form.sectionStudent">Data calon siswa</legend>
+        <div class="field">
+          <label for="f-nama_siswa" data-i18n="form.nama_siswa">Nama lengkap siswa</label>
+          <input id="f-nama_siswa" name="nama_siswa" type="text" maxlength="100" autocomplete="off" required>
+          <p class="field-error" id="e-nama_siswa"></p>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-tanggal_lahir" data-i18n="form.tanggal_lahir">Tanggal lahir</label>
+            <input id="f-tanggal_lahir" name="tanggal_lahir" type="date" min="1990-01-01" required>
+            <p class="field-error" id="e-tanggal_lahir"></p>
+          </div>
+          <div class="field">
+            <span class="label" id="l-jk" data-i18n="form.jenis_kelamin">Jenis kelamin</span>
+            <div class="choice-group" role="radiogroup" aria-labelledby="l-jk">
+              <label class="choice"><input type="radio" name="jenis_kelamin" value="L"> <span data-i18n="form.jk.L">Laki-laki</span></label>
+              <label class="choice"><input type="radio" name="jenis_kelamin" value="P"> <span data-i18n="form.jk.P">Perempuan</span></label>
+            </div>
+            <p class="field-error" id="e-jenis_kelamin"></p>
+          </div>
+        </div>
+        <div class="field">
+          <label for="f-sekolah_asal"><span data-i18n="form.sekolah_asal">Sekolah asal</span> <span class="optional" id="opt-sekolah" data-i18n="form.optional">(opsional)</span></label>
+          <input id="f-sekolah_asal" name="sekolah_asal" type="text" maxlength="150" autocomplete="off">
+          <p class="field-error" id="e-sekolah_asal"></p>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="form.sectionParent">Data orang tua / wali</legend>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-nama_wali" data-i18n="form.nama_wali">Nama orang tua / wali</label>
+            <input id="f-nama_wali" name="nama_wali" type="text" maxlength="100" autocomplete="name" required>
+            <p class="field-error" id="e-nama_wali"></p>
+          </div>
+          <div class="field">
+            <label for="f-hubungan_wali" data-i18n="form.hubungan_wali">Hubungan dengan siswa</label>
+            <select id="f-hubungan_wali" name="hubungan_wali" required>
+              <option value="" data-i18n="form.choose">Pilih…</option>
+              <option value="ayah" data-i18n="form.hw.ayah">Ayah</option>
+              <option value="ibu" data-i18n="form.hw.ibu">Ibu</option>
+              <option value="wali" data-i18n="form.hw.wali">Wali</option>
+            </select>
+            <p class="field-error" id="e-hubungan_wali"></p>
+          </div>
+        </div>
+        <div class="field-row">
+          <div class="field">
+            <label for="f-no_whatsapp" data-i18n="form.no_whatsapp">Nomor WhatsApp</label>
+            <input id="f-no_whatsapp" name="no_whatsapp" type="tel" inputmode="tel" maxlength="20" autocomplete="tel" placeholder="0812 3456 7890" required>
+            <p class="field-error" id="e-no_whatsapp"></p>
+          </div>
+          <div class="field">
+            <label for="f-email"><span data-i18n="form.email">Email</span> <span class="optional" data-i18n="form.optional">(opsional)</span></label>
+            <input id="f-email" name="email" type="email" maxlength="254" autocomplete="email">
+            <p class="field-error" id="e-email"></p>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend data-i18n="form.sectionOther">Lainnya</legend>
+        <div class="field" id="w-beasiswa">
+          <label for="f-ajukan_beasiswa" data-i18n="form.ajukan_beasiswa">Ajukan beasiswa?</label>
+          <select id="f-ajukan_beasiswa" name="ajukan_beasiswa">
+            <option value="tidak" data-i18n="form.bs.tidak">Tidak</option>
+            <option value="prestasi" data-i18n="form.bs.prestasi">Beasiswa Prestasi</option>
+            <option value="kebutuhan" data-i18n="form.bs.kebutuhan">Beasiswa Kebutuhan</option>
+          </select>
+          <p class="field-hint" data-i18n="form.beasiswaHint">Khusus SMP dan SMA. Dokumen pendukung dikirim ke admin.</p>
+          <p class="field-error" id="e-ajukan_beasiswa"></p>
+        </div>
+        <div class="field">
+          <label for="f-catatan"><span data-i18n="form.catatan">Catatan untuk admin</span> <span class="optional" data-i18n="form.optional">(opsional)</span></label>
+          <textarea id="f-catatan" name="catatan" rows="3" maxlength="1000"></textarea>
+          <p class="field-error" id="e-catatan"></p>
+        </div>
+        <!-- Honeypot anti-bot: disembunyikan dari pengguna -->
+        <div class="hp-field" aria-hidden="true">
+          <label for="f-website">Website</label>
+          <input id="f-website" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+        <label class="choice consent">
+          <input type="checkbox" id="f-consent" required>
+          <span data-i18n="form.consent">Saya setuju data ini dipakai JIAIS untuk memproses pendaftaran dan menghubungi saya via WhatsApp.</span>
+        </label>
+        <p class="field-error" id="e-consent"></p>
+      </fieldset>
+
+      <div class="daftar-actions">
+        <button type="button" class="btn btn-ghost" data-daftar-close data-i18n="form.cancel">Batal</button>
+        <button type="submit" class="btn" id="daftar-submit" data-i18n="form.submit">Kirim Pendaftaran</button>
+      </div>
+    </form>
+
+    <div class="daftar-done" id="daftar-done" hidden>
+      <div class="done-icon" aria-hidden="true">✓</div>
+      <h3 data-i18n="form.doneTitle">Pendaftaran terkirim</h3>
+      <p><span data-i18n="form.doneNumber">Nomor pendaftaran</span>: <strong id="daftar-number"></strong></p>
+      <p class="muted" id="daftar-done-body"></p>
+      <div class="daftar-actions">
+        <button type="button" class="btn btn-ghost" data-daftar-close data-i18n="form.close">Tutup</button>
+        <a class="btn" id="daftar-wa" target="_blank" rel="noopener" data-i18n="form.doneWa">Konfirmasi via WhatsApp</a>
+      </div>
+    </div>
+  </dialog>
+
   <!-- Widget chat Asisten JIAIS -->
   <div class="chat-widget">
     <section id="chat-panel" class="chat-panel" role="dialog" aria-labelledby="chat-title" hidden>
@@ -219,5 +373,6 @@
   <script src="i18n.js"></script>
   <script src="theme.js"></script>
   <script src="chat.js"></script>
+  <script src="daftar.js"></script>
 </body>
 </html>
