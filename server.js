@@ -2,14 +2,16 @@
  * Server lokal JIAIS — Node.js murni, tanpa dependensi. Jalankan: npm start
  *
  * 1. Menyajikan file statis dari folder public/ (hanya daftar file yang diizinkan).
- * 2. Endpoint POST /api/chat → lib/chat-core.js (logika yang sama dengan api/chat.js di Vercel).
+ * 2. Endpoint POST /api/chat   → lib/chat-core.js   (sama dengan api/chat.js di Vercel).
+ * 3. Endpoint POST /api/daftar → lib/daftar-core.js (sama dengan api/daftar.js di Vercel).
  */
 "use strict";
 
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
-const { handleChatPayload, LIMITS, MODEL } = require("./lib/chat-core");
+const chat = require("./lib/chat-core");
+const daftar = require("./lib/daftar-core");
 
 const PUBLIC_DIR = path.join(__dirname, "public");
 const PORT = Number(process.env.PORT) || 3000;
@@ -49,13 +51,13 @@ function serveStatic(req, res) {
   });
 }
 
-function readJson(req) {
+function readJson(req, maxBytes) {
   return new Promise((resolve, reject) => {
     let size = 0;
     const chunks = [];
     req.on("data", (c) => {
       size += c.length;
-      if (size > LIMITS.bodyBytes) {
+      if (size > maxBytes) {
         reject(new Error("too_large"));
         req.destroy();
       } else chunks.push(c);
@@ -71,26 +73,33 @@ function readJson(req) {
   });
 }
 
-async function handleChat(req, res) {
+// Endpoint API: nama path → { handle({body, ip}) → {status, data}, maxBytes }
+const API_ROUTES = {
+  "/api/chat": { handle: chat.handleChatPayload, maxBytes: chat.LIMITS.bodyBytes },
+  "/api/daftar": { handle: daftar.handleDaftarPayload, maxBytes: daftar.LIMITS.bodyBytes },
+};
+
+async function handleApi(route, req, res) {
   let body;
   try {
-    body = await readJson(req);
+    body = await readJson(req, route.maxBytes);
   } catch (e) {
     return send(res, e.message === "too_large" ? 413 : 400, { error: "bad_request" });
   }
-  const { status, data } = await handleChatPayload({ body, ip: req.socket.remoteAddress });
+  const { status, data } = await route.handle({ body, ip: req.socket.remoteAddress });
   send(res, status, data);
 }
 
 /* ---------- Server ---------- */
 const server = http.createServer((req, res) => {
-  if (req.url === "/api/chat") {
+  const route = API_ROUTES[new URL(req.url, "http://localhost").pathname];
+  if (route) {
     if (req.method !== "POST") return send(res, 405, { error: "method_not_allowed" });
-    return handleChat(req, res).catch(() => send(res, 503, { error: "unavailable" }));
+    return handleApi(route, req, res).catch(() => send(res, 503, { error: "unavailable" }));
   }
   serveStatic(req, res);
 });
 
 server.listen(PORT, HOST, () => {
-  console.log(`JIAIS berjalan di http://${HOST}:${PORT} (model: ${MODEL})`);
+  console.log(`JIAIS berjalan di http://${HOST}:${PORT} (model: ${chat.MODEL})`);
 });

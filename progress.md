@@ -7,6 +7,7 @@ Landing page satu halaman untuk sekolah fiktif **Jakarta International AI School
 - **Stack:** HTML + CSS murni, JavaScript vanilla untuk widget chat, dan server Node.js tanpa dependensi (`server.js`) sebagai proxy ke Gemini.
 - **AI:** model `gemini-3.5-flash-lite`, system prompt per bahasa di `prompts/system-prompt.id.md` dan `prompts/system-prompt.en.md` + data dari `FAQ.md`.
 - **Desain:** clean, terang (putih + biru/teal), responsif untuk HP.
+- **Database:** Supabase (Postgres), diakses dari server lewat REST API (`fetch`, tanpa SDK) untuk tabel `pendaftaran`.
 - **Kontak:** WhatsApp admin `081200002026` → link `https://wa.me/6281200002026` (dengan pesan pembuka otomatis).
 
 ## Struktur file
@@ -18,9 +19,14 @@ Landing page satu halaman untuk sekolah fiktif **Jakarta International AI School
 | `public/i18n.js` | Kamus dan logika bahasa Indonesia/English |
 | `public/theme.js` | Tombol mode terang/gelap |
 | `public/chat.js` | Widget chat Asisten JIAIS: riwayat, indikator mengetik, pertanyaan contoh, kuota harian, tombol WA |
+| `lib/daftar-core.js` | Logika pendaftaran: periode gelombang, validasi per field, insert ke Supabase, rate limit 5 req/menit per IP |
+| `lib/env.js`, `lib/rate-limit.js`, `lib/vercel-http.js` | Helper bersama: loader `.env`, rate limiter in-memory, wrapper Vercel function POST JSON |
+| `api/daftar.js` | Vercel Serverless Function `POST /api/daftar` |
+| `supabase/migrations/20261129000000_pendaftaran.sql` | Tabel `jenjang`, `biaya`, `pendaftaran` + trigger validasi + RLS + seed dari FAQ |
+| `test/daftar-core.test.js` | Unit test pendaftaran (`npm test`, `node:test`, tanpa dependensi) |
 | `lib/chat-core.js` | Logika chat bersama: validasi, prompt per bahasa, rate limit, panggilan Gemini. API key hanya di sini (server) |
 | `api/chat.js` | Vercel Serverless Function `POST /api/chat` |
-| `server.js` | Server lokal: sajikan `public/` (whitelist) + `POST /api/chat` |
+| `server.js` | Server lokal: sajikan `public/` (whitelist) + `POST /api/chat` + `POST /api/daftar` |
 | `vercel.json` | Konfigurasi Vercel: `public/` sebagai output, sertakan prompt ke function |
 | `.vercelignore` | Cegah `.env` ikut terunggah saat deploy via Vercel CLI |
 | `prompts/system-prompt.id.md` | Instruksi Asisten JIAIS bahasa Indonesia |
@@ -33,17 +39,44 @@ Landing page satu halaman untuk sekolah fiktif **Jakarta International AI School
 
 ## Menjalankan lokal
 
-1. Salin `.env.example` menjadi `.env`, isi `GEMINI_API_KEY`.
+1. Salin `.env.example` menjadi `.env`, isi `GEMINI_API_KEY`, `SUPABASE_URL`, dan `SUPABASE_SECRET_KEY`.
 2. Jalankan `npm start`, lalu buka http://localhost:3000.
 
 Server hanya listen di `127.0.0.1` (set `HOST=0.0.0.0` bila perlu diakses dari jaringan).
 
 > Jangan pakai `python3 -m http.server`: server itu menyajikan semua file, termasuk `.env`.
 
+## Database (Supabase)
+
+Jalankan migrasi sekali: `supabase db push` (Supabase CLI, proyek sudah di-link), atau salin isi `supabase/migrations/20261129000000_pendaftaran.sql` ke SQL Editor di dashboard lalu Run.
+
+| Tabel | Isi | Akses publik (anon key) |
+|---|---|---|
+| `jenjang` | 3 baris: sd, smp, sma (rentang kelas, usia minimal SD) | Baca saja |
+| `biaya` | Komponen `uang_pangkal`, `spp` (bulanan), `seragam`, `admin` per jenjang per tahun ajaran, nominal rupiah `bigint` | Baca saja |
+| `pendaftaran` | Data calon siswa & wali, gelombang, status (`baru` → `dokumen_lengkap` → `tes_dijadwalkan` → `diterima`/`ditolak` → `daftar_ulang`, atau `batal`) | **Tidak ada** (RLS tanpa policy + hak dicabut) |
+
+- Validasi lintas tabel di trigger `validasi_pendaftaran`: kelas sesuai jenjang, siswa baru hanya kelas awal (1/7/10), pindahan wajib sekolah asal, beasiswa hanya SMP/SMA, usia SD minimal 6 tahun per 1 Juli.
+- Unique index mencegah anak yang sama (nama + tanggal lahir) terdaftar dua kali di tahun ajaran yang sama, kecuali yang berstatus `batal`.
+- Admin melihat dan mengubah status pendaftaran lewat Supabase Dashboard (Table Editor).
+
+### `POST /api/daftar`
+
+Body JSON: `jenjang` (sd/smp/sma), `jenis` (baru/pindahan), `kelas_tujuan` (opsional untuk siswa baru), `nama_siswa`, `tanggal_lahir` (YYYY-MM-DD), `jenis_kelamin` (L/P), `sekolah_asal`, `nama_wali`, `hubungan_wali` (ayah/ibu/wali), `no_whatsapp` (format bebas, dinormalisasi ke 62…), `email`, `ajukan_beasiswa` (tidak/prestasi/kebutuhan), `catatan`, `website` (honeypot, harus kosong).
+
+`tahun_ajaran`, `gelombang`, dan `status` selalu ditentukan server, bukan dari klien.
+
+| Status | Body |
+|---|---|
+| 201 | `{id, gelombang, status}` |
+| 409 | `{error: "pendaftaran_ditutup"}` (di luar 1 Des 2026 – 31 Mei 2027, WIB) / `{error: "sudah_terdaftar"}` |
+| 422 | `{error: "validasi", fields: {nama_field: kode_error}}` |
+| 400 / 405 / 413 / 429 / 503 | `bad_request` / `method_not_allowed` / `bad_request` / `rate_limited` / `unavailable` |
+
 ## Deploy ke Vercel
 
 1. Import repo GitHub ke Vercel, Framework Preset: **Other** (tanpa build command).
-2. Project Settings → Environment Variables → tambah `GEMINI_API_KEY` (Production, Preview).
+2. Project Settings → Environment Variables → tambah `GEMINI_API_KEY`, `SUPABASE_URL`, `SUPABASE_SECRET_KEY` (Production, Preview).
 3. Redeploy. Vercel menyajikan `public/` sebagai website dan `api/chat.js` sebagai function.
 
 Catatan: file yang dibaca function (`FAQ.md`, `prompts/*.md`) harus dibaca dengan path literal di `lib/chat-core.js` agar ikut di-bundle Vercel. Jika prompt/FAQ tidak ditemukan, `/api/chat` membalas 503 (log `prompt_missing_<lang>`) alih-alih menjawab tanpa instruksi.
@@ -67,8 +100,16 @@ Catatan: rate limit 20 req/menit per IP disimpan di memori per instance function
 - [x] Dark mode: mengikuti pengaturan sistem, bisa dipaksa lewat tombol ☾/☀ di header (pilihan diingat, tanpa kedip saat load). Semua warna lewat token CSS; kontras teks utama dicek ≥ 4,5:1 (tombol biru & tombol WhatsApp ikut dipekatkan)
 - [x] Asisten menjawab sesuai bahasa website: widget mengirim `lang`, server memilih prompt ID/EN (bahasa tidak dikenal → ID)
 - [x] Tombol perbesar/perkecil chat: mode besar minimal setengah lebar layar dan ~85% tinggi layar (desktop/tablet), pilihan diingat browser; disembunyikan di HP karena panel sudah hampir layar penuh
+- [x] Database Supabase: migrasi tabel `jenjang`, `biaya`, `pendaftaran` (constraint, trigger validasi, RLS, seed biaya 2027/2028 dari FAQ) dan endpoint `POST /api/daftar`. Diuji: unit test (`npm test`), migrasi dijalankan di Postgres (PGlite) termasuk skenario RLS anon/authenticated, dan uji end-to-end server lokal → mock PostgREST. **Belum** diuji ke proyek Supabase sungguhan
 
 ## Catatan / ide berikutnya
+
+- Belum ada formulir pendaftaran di halaman; endpoint sudah siap dipakai.
+- Pendaftaran baru dibuka 1 Desember 2026: sebelum itu `/api/daftar` selalu membalas `pendaftaran_ditutup`. Periode gelombang dan tahun ajaran ada di `lib/daftar-core.js` (perlu diubah tiap tahun ajaran baru).
+- Aturan jenjang ada di dua tempat: tabel `jenjang` dan konstanta `JENJANG` di `lib/daftar-core.js`. Ubah keduanya bila berubah.
+- Angka biaya masih ganda: tabel `biaya` dan `FAQ.md` (dipakai asisten). Pertimbangkan prompt asisten dibangun dari tabel `biaya` agar tidak berbeda.
+- Belum ada notifikasi ke admin saat ada pendaftar baru (mis. webhook Supabase → WhatsApp/email).
+- Potongan Gelombang 1 dan kakak-adik, cicilan uang pangkal belum dimodelkan di database.
 
 - Menu HP tidak otomatis menutup setelah link diklik (keterbatasan pendekatan tanpa JS).
 - Belum ada foto/gambar sekolah, form pendaftaran, peta lokasi, atau favicon.
