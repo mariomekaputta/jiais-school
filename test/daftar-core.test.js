@@ -33,8 +33,8 @@ function stubFetch(response) {
 }
 
 test("gelombang mengikuti tanggal Jakarta", () => {
-  assert.equal(gelombangAktif(new Date("2026-11-30T16:59:00Z")), null); // 30 Nov 23.59 WIB
-  assert.equal(gelombangAktif(new Date("2026-11-30T17:00:00Z")), 1); // 1 Des 00.00 WIB
+  assert.equal(gelombangAktif(new Date("2026-10-31T16:59:00Z")), null); // 31 Okt 23.59 WIB
+  assert.equal(gelombangAktif(new Date("2026-10-31T17:00:00Z")), 1); // 1 Nov 00.00 WIB
   assert.equal(gelombangAktif(new Date("2027-02-01T00:00:00Z")), 2);
   assert.equal(gelombangAktif(new Date("2027-05-31T10:00:00Z")), 3);
   assert.equal(gelombangAktif(new Date("2027-06-01T00:00:00Z")), null);
@@ -106,7 +106,7 @@ test("error mapping", async () => {
 
 test("ditutup, honeypot, validasi, rate limit — tanpa memanggil Supabase", async () => {
   const calls = stubFetch({ status: 201, body: [{ id: "x" }] });
-  assert.deepEqual((await handleDaftarPayload({ body: VALID, ip: ip(), now: new Date("2026-11-29T00:00:00Z") })).data, {
+  assert.deepEqual((await handleDaftarPayload({ body: VALID, ip: ip(), now: new Date("2026-10-15T00:00:00Z") })).data, {
     error: "pendaftaran_ditutup",
   });
   assert.equal((await handleDaftarPayload({ body: { ...VALID, website: "spam" }, ip: ip(), now: BUKA })).status, 400);

@@ -70,7 +70,7 @@ Body JSON: `jenjang` (sd/smp/sma), `jenis` (baru/pindahan), `kelas_tujuan` (opsi
 | Status | Body |
 |---|---|
 | 201 | `{id, gelombang, status}` |
-| 409 | `{error: "pendaftaran_ditutup"}` (di luar 1 Des 2026 – 31 Mei 2027, WIB) / `{error: "sudah_terdaftar"}` |
+| 409 | `{error: "pendaftaran_ditutup"}` (di luar 1 Nov 2026 – 31 Mei 2027, WIB) / `{error: "sudah_terdaftar"}` |
 | 422 | `{error: "validasi", fields: {nama_field: kode_error}}` |
 | 400 / 405 / 413 / 429 / 503 | `bad_request` / `method_not_allowed` / `bad_request` / `rate_limited` / `unavailable` |
 
@@ -108,7 +108,7 @@ Catatan: rate limit 20 req/menit per IP disimpan di memori per instance function
 
 - Centang persetujuan data di formulir hanya dicek di browser, belum disimpan di database (mis. kolom `persetujuan_at`).
 
-- Pendaftaran baru dibuka 1 Desember 2026: sebelum itu `/api/daftar` selalu membalas `pendaftaran_ditutup`. Periode gelombang dan tahun ajaran ada di `lib/daftar-core.js` (perlu diubah tiap tahun ajaran baru).
+- Gelombang 1 dimajukan ke 1 November 2026 (sebelumnya 1 Desember) agar pendaftaran bisa diuji sekarang; FAQ ikut diubah. Di luar periode gelombang `/api/daftar` membalas `pendaftaran_ditutup`. Periode gelombang dan tahun ajaran ada di `lib/daftar-core.js` (perlu diubah tiap tahun ajaran baru).
 - Aturan jenjang ada di dua tempat: tabel `jenjang` dan konstanta `JENJANG` di `lib/daftar-core.js`. Ubah keduanya bila berubah.
 - Angka biaya masih ganda: tabel `biaya` dan `FAQ.md` (dipakai asisten). Pertimbangkan prompt asisten dibangun dari tabel `biaya` agar tidak berbeda.
 - Belum ada notifikasi ke admin saat ada pendaftar baru (mis. webhook Supabase → WhatsApp/email).
