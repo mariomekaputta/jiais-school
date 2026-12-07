@@ -4,8 +4,30 @@
     {
       "name": "jiais-school",
       "runtimeExecutable": "node",
-      "runtimeArgs": ["server.js"],
+      "runtimeArgs": [
+        "server.js"
+      ],
       "port": 3000
+    },
+    {
+      "name": "jiais-school-3001",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=3001",
+        "node",
+        "server.js"
+      ],
+      "port": 3001
+    },
+    {
+      "name": "jiais-school-3002",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "PORT=3002",
+        "node",
+        "server.js"
+      ],
+      "port": 3002
     }
   ]
 }
