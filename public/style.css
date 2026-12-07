@@ -214,6 +214,15 @@ a {
   color: #fff !important;
 }
 
+/* Tombol kecil bergaya garis (mis. "Masuk Portal"): teks mengikuti warna primer, bukan putih. */
+.btn-small.btn-ghost {
+  color: var(--primary) !important;
+}
+
+.btn-small.btn-ghost:hover {
+  color: var(--primary-dark) !important;
+}
+
 /* ===== Header ===== */
 .site-header {
   position: sticky;
