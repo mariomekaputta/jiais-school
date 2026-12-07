@@ -27,6 +27,7 @@ Landing page satu halaman untuk sekolah fiktif **Jakarta International AI School
 | `lib/portal-admin.js` | Endpoint admin portal: cek token admin, buat akun Auth + `buat_profil`, reset password, terima pendaftar, `GET /api/config` |
 | `api/config.js`, `api/admin/*.js` | Vercel Functions portal: `GET /api/config`, `POST /api/admin/{pengguna,reset-password,terima-siswa}` |
 | `supabase/migrations/20261207000000_portal.sql` | Portal Fase 1: 16 tabel, trigger aturan, 5 view, RPC `profil_saya`/`buat_profil`, RLS per peran, bucket Storage `berkas` + policy, seed periode & mapel |
+| `public/portal/` | FE portal (vanilla ES modules, tanpa build): `index.html`, `portal.css`, `app.js` (login, router hash, navigasi per peran), `ui.js` (DOM aman via textContent, format WIB, pesan error), `views-umum.js` / `views-kelas.js` / `views-admin.js`, `supabase-api.js` (data → Supabase) dan `demo-api.js` (mode demo in-memory, buka `/portal/?demo`) |
 | `docs/ERD.md` | ERD (Mermaid) + catatan desain portal |
 | `test/db/` | Uji migrasi + RLS per peran di PGlite (`npm run test:db`); `supabase-stub.sql` meniru auth/storage/role Supabase |
 | `test/portal-admin.test.js` | Unit test endpoint admin dengan fetch tiruan |
@@ -234,6 +235,7 @@ Password dicetak di terminal (atau set `DEMO_PASSWORD`). Admin: `admin.demo@jiai
 
 - [x] Portal internal BE Fase 1 (7 Des 2026): ERD (`docs/ERD.md`), migrasi portal (identitas, kelas, mapel, pengajaran, jadwal anti-bentrok, pengumuman bersasaran + tanda baca, materi, tugas, pengumpulan + penilaian, berkas Storage private, log audit), RLS per peran, view & RPC untuk FE, endpoint admin (`/api/admin/*`, `/api/config`), skrip data demo. Diuji: 18 tes migrasi + RLS di PGlite (`npm run test:db`), 14 unit test endpoint admin, smoke test server lokal (routing, 401/405, path traversal `public/portal/`). **Belum diuji ke proyek Supabase sungguhan** (Auth admin API, Storage, publishable key)
 
+- [x] Portal internal FE Fase 1 (7 Des 2026): login NIS/email, beranda per peran, pengumuman, jadwal mingguan, pelajaran → materi/tugas (upload & unduh), pengumpulan + penilaian, halaman admin (pengguna, kelas, pengajaran & jadwal, pendaftar). Diuji di **mode demo** untuk admin, 2 guru, 2 siswa: alur utama, batas akses, XSS isi pengumuman tampil sebagai teks, 375px tanpa scroll horizontal, mode gelap, tanpa error console. **Belum diuji terhadap Supabase sungguhan** (embed PostgREST, Storage, Auth, `/api/admin/*`)
 
 ## Catatan / ide berikutnya
 
@@ -276,3 +278,4 @@ Password dicetak di terminal (atau set `DEMO_PASSWORD`). Admin: `admin.demo@jiai
 - `Bundle prompts and FAQ into Vercel function` — path literal agar ikut di-trace, fail-safe bila prompt hilang, .vercelignore
 - `Polish landing page and add campus photos` — hero foto, section Kampus, ikon keunggulan, aksesibilitas & meta (branch `feat/polish-campus-photos`)
 - `Add internal portal backend` — migrasi portal + RLS + Storage, endpoint `/api/admin/*` & `/api/config`, uji PGlite, skrip data demo (branch `feat/portal-be`)
+- `Add internal portal frontend` — `public/portal/`: login, beranda, pengumuman, jadwal, materi, tugas, halaman admin, mode demo (branch `feat/portal-fe`)

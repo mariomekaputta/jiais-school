@@ -37,6 +37,7 @@
       "nav.features": "Keunggulan",
       "nav.contact": "Kontak",
       "nav.register": "Daftar",
+      "nav.portal": "Masuk Portal",
 
       "hero.eyebrow": "Penerimaan Siswa Baru 2027/2028 dibuka",
       "hero.lead":
@@ -217,6 +218,7 @@
       "nav.features": "Why JIAIS",
       "nav.contact": "Contact",
       "nav.register": "Apply",
+      "nav.portal": "Portal Login",
 
       "hero.eyebrow": "Admissions for 2027/2028 are open",
       "hero.lead":
