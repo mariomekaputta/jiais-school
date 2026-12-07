@@ -46,6 +46,7 @@ beforeEach(() => {
     "GET /rest/v1/pengguna": () => json(200, [{ peran: "admin", aktif: true }]),
     "POST /auth/v1/admin/users": () => json(200, { id: BARU_ID }),
     "POST /rest/v1/rpc/buat_profil": () => json(204),
+    "GET /rest/v1/kelas": (u) => json(200, u.searchParams.get("id") === "eq.999" ? [] : [{ id: 1 }]),
     [`DELETE /auth/v1/admin/users/${BARU_ID}`]: () => json(200, {}),
   };
 });
@@ -134,11 +135,18 @@ test("profil gagal dibuat → akun Auth dibatalkan (dihapus)", async () => {
   assert.equal(r.status, 409);
   assert.ok(calls.some((c) => c.key === `DELETE /auth/v1/admin/users/${BARU_ID}`));
 
+  // Kelas terhapus di antara pengecekan dan RPC → trigger melempar 23502 → tetap 422 + akun dibatalkan.
   calls = [];
-  routes["POST /rest/v1/rpc/buat_profil"] = () => json(409, { code: "23503", message: "fk" });
-  const r2 = await admin.handleBuatPengguna(req({ peran: "siswa", nama: "Andi", nis: "26009", tanggal_lahir: "2014-03-01", jenis_kelamin: "L", kelas_id: 999 }));
+  routes["POST /rest/v1/rpc/buat_profil"] = () => json(400, { code: "23502", message: "null value" });
+  const r2 = await admin.handleBuatPengguna(req({ peran: "siswa", nama: "Andi", nis: "26009", tanggal_lahir: "2014-03-01", jenis_kelamin: "L", kelas_id: 5 }));
   assert.deepEqual(r2.data, { error: "validasi", fields: { kelas_id: "tidak_ditemukan" } });
   assert.ok(calls.some((c) => c.key === `DELETE /auth/v1/admin/users/${BARU_ID}`));
+});
+
+test("kelas tidak ada → 422 tanpa membuat akun Auth", async () => {
+  const r = await admin.handleBuatPengguna(req({ peran: "siswa", nama: "Andi", nis: "26010", tanggal_lahir: "2014-03-01", jenis_kelamin: "L", kelas_id: 999 }));
+  assert.deepEqual(r, { status: 422, data: { error: "validasi", fields: { kelas_id: "tidak_ditemukan" } } });
+  assert.ok(!calls.some((c) => c.key === "POST /auth/v1/admin/users"));
 });
 
 test("Supabase mati → 503 tanpa membocorkan detail", async () => {
