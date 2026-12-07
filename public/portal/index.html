@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portal JIAIS</title>
+  <script>
+    // Pasang tema tersimpan sebelum halaman tampil (tanpa kedip). Sama dengan website utama.
+    try {
+      var savedTheme = localStorage.getItem("jiais-theme");
+      if (savedTheme === "light" || savedTheme === "dark") document.documentElement.setAttribute("data-theme", savedTheme);
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body>
+  <div id="app" aria-live="polite">
+    <p class="memuat boot">Memuat portal…</p>
+  </div>
+  <noscript><p class="boot">Portal JIAIS membutuhkan JavaScript.</p></noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
